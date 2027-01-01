@@ -935,7 +935,6 @@ second_entry.bind("<FocusOut>", focus_out)
 notes_text.bind("<FocusIn>", focus_in)
 notes_text.bind("<FocusOut>", focus_out)
 
-
 # 20. Footer
 
 tk.Button(
