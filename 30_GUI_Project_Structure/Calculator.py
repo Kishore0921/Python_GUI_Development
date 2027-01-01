@@ -9,8 +9,19 @@ root.geometry("500x850")
 root.configure(bg="lightgreen")
 root.minsize(350, 600)
 
-# Reference to the secondary (Settings) window.
-# None means the window is not currently open.
+# 1A. Tkinter Control Variables
+
+first_number_var = tk.StringVar()
+second_number_var = tk.StringVar()
+operation_var = tk.StringVar(value="Addition (+)")
+quantity_var = tk.StringVar(value="1")
+round_var = tk.BooleanVar(value=False)
+details_var = tk.BooleanVar(value=False)
+precision_var = tk.IntVar(value=2)
+result_var = tk.StringVar(value="Result:")
+last_answer_var = tk.DoubleVar(value=0.0)
+user_name_var = tk.StringVar(value="")
+
 settings_window = None
 
 # 2. Scrollable Area
@@ -96,14 +107,16 @@ def show_callback_message(title, message):
 
 
 def new_calculation():
-    first_entry.delete(0, tk.END)
-    second_entry.delete(0, tk.END)
-    operation_combo.current(0)
+    first_number_var.set("")
+    second_number_var.set("")
+    operation_var.set("Addition (+)")
     quantity_var.set("1")
     round_var.set(False)
     details_var.set(False)
     precision_scale.set(2)
-    result_label.config(text="Result:", fg="#196f3d")
+    last_answer_var.set(0.0)
+    result_var.set("Result:")
+    result_label.config(fg="#196f3d")
 
 
 def open_notes():
@@ -199,29 +212,25 @@ def clear_history():
 
 def close_calculator():
     if messagebox.askyesno("Exit", "Do you want to close the calculator?"):
-        # Destroying root also destroys any open child windows
         root.destroy()
 
 
-# 4A. Multiple Windows - Settings Window (Toplevel)
+# 4A. Multiple Windows - Settings Window
 
 def open_settings(event=None):
     global settings_window
 
-    # Prevent duplicate windows: bring the existing one to the front
     if settings_window is not None and settings_window.winfo_exists():
         settings_window.lift()
         settings_window.focus_force()
         return
 
-    # Create a child window
     settings_window = tk.Toplevel(root)
     settings_window.title("Calculator Settings")
     settings_window.geometry("320x300")
     settings_window.resizable(False, False)
     settings_window.configure(bg="lightgreen")
 
-    # Make it behave like a dialog
     settings_window.transient(root)
     settings_window.grab_set()
 
@@ -233,7 +242,6 @@ def open_settings(event=None):
         bg="lightgreen"
     ).pack(pady=15)
 
-    # Values copied from the main window into the settings window
     name_var = tk.StringVar(value=user_name_var.get())
     decimals_var = tk.IntVar(value=precision_var.get())
     round_setting_var = tk.BooleanVar(value=round_var.get())
@@ -274,7 +282,6 @@ def open_settings(event=None):
         bg="lightgreen"
     ).pack(pady=5)
 
-    # Pass data back to the main window
     def save_settings():
         try:
             decimals = int(decimals_var.get())
@@ -294,7 +301,6 @@ def open_settings(event=None):
             )
             return
 
-        # Update main window values
         user_name_var.set(name_var.get().strip())
         precision_scale.set(decimals)
         round_var.set(round_setting_var.get())
@@ -303,7 +309,6 @@ def open_settings(event=None):
         event_status_label.config(text="Settings saved from Settings window")
         close_settings()
 
-    # Close the secondary window
     def close_settings():
         global settings_window
 
@@ -333,7 +338,6 @@ def open_settings(event=None):
         command=close_settings
     ).pack(side="left", padx=5)
 
-    # Window close button (X) and keyboard shortcuts
     settings_window.protocol("WM_DELETE_WINDOW", close_settings)
     settings_window.bind("<Return>", lambda e: save_settings())
     settings_window.bind("<Escape>", lambda e: close_settings())
@@ -373,8 +377,6 @@ file_menu.add_command(
 
 file_menu.add_separator()
 
-# Export Submenu
-
 export_menu = tk.Menu(file_menu, tearoff=0)
 export_menu.add_command(
     label="Export Notes",
@@ -413,7 +415,7 @@ view_menu.add_command(label="Clear History", command=clear_history)
 
 menu_bar.add_cascade(label="View", menu=view_menu)
 
-# Window Menu (opens the secondary window)
+# Window Menu
 
 window_menu = tk.Menu(menu_bar, tearoff=0)
 window_menu.add_command(
@@ -449,6 +451,7 @@ root.bind("<Control-v>", lambda event: paste_text())
 root.bind("<Control-a>", lambda event: select_all())
 root.bind("<Control-t>", open_settings)
 
+
 # 6. Header
 
 header_frame = tk.Frame(main_frame, bg="lightgreen")
@@ -463,11 +466,7 @@ title_label = tk.Label(
 )
 title_label.pack(pady=10)
 
-# Double-click the title to reset the calculator
 title_label.bind("<Double-Button-1>", title_double_click)
-
-# Name entered in the Settings window is shown here
-user_name_var = tk.StringVar(value="")
 
 greeting_label = tk.Label(
     header_frame,
@@ -488,6 +487,8 @@ def update_greeting():
         greeting_label.config(text="Welcome! Open Settings to enter your name.")
 
 
+user_name_var.trace_add("write", lambda *args: update_greeting())
+
 description_label = tk.Label(
     header_frame,
     text="Enter two numbers and select an operation.",
@@ -497,6 +498,7 @@ description_label = tk.Label(
     pady=5
 )
 description_label.pack(pady=5)
+
 
 # 7. Input Fields
 
@@ -509,7 +511,12 @@ tk.Label(
     bg="lightgreen"
 ).grid(row=0, column=0, padx=5, pady=5)
 
-first_entry = tk.Entry(input_frame, width=25, justify="center")
+first_entry = tk.Entry(
+    input_frame,
+    width=25,
+    justify="center",
+    textvariable=first_number_var
+)
 first_entry.grid(row=0, column=1, padx=5, pady=5)
 
 tk.Label(
@@ -518,8 +525,37 @@ tk.Label(
     bg="lightgreen"
 ).grid(row=1, column=0, padx=5, pady=5)
 
-second_entry = tk.Entry(input_frame, width=25, justify="center")
+second_entry = tk.Entry(
+    input_frame,
+    width=25,
+    justify="center",
+    textvariable=second_number_var
+)
 second_entry.grid(row=1, column=1, padx=5, pady=5)
+
+# Live Input Display
+
+input_preview_var = tk.StringVar(
+    value="Enter numbers to see the live preview."
+)
+
+input_preview_label = tk.Label(
+    input_frame,
+    textvariable=input_preview_var,
+    bg="lightgreen"
+)
+input_preview_label.grid(row=2, column=0, columnspan=2, pady=5)
+
+
+def update_input_preview(*args):
+    input_preview_var.set(
+        f"Current Inputs: {first_number_var.get()} and {second_number_var.get()}"
+    )
+
+
+first_number_var.trace_add("write", update_input_preview)
+second_number_var.trace_add("write", update_input_preview)
+
 
 # 8. Operation Dropdown
 
@@ -534,10 +570,12 @@ operation_combo = ttk.Combobox(
     main_frame,
     values=operations,
     state="readonly",
-    width=25
+    width=25,
+    textvariable=operation_var
 )
 operation_combo.pack(pady=10)
 operation_combo.current(0)
+
 
 # 9. Spinbox - Quantity
 
@@ -546,8 +584,6 @@ tk.Label(
     text="Select Quantity:",
     bg="lightgreen"
 ).pack(pady=5)
-
-quantity_var = tk.StringVar(value="1")
 
 quantity_spinbox = tk.Spinbox(
     main_frame,
@@ -558,13 +594,11 @@ quantity_spinbox = tk.Spinbox(
 )
 quantity_spinbox.pack(pady=5)
 
+
 # 10. Checkbuttons
 
 options_frame = tk.Frame(main_frame, bg="lightgreen")
 options_frame.pack(pady=5)
-
-round_var = tk.BooleanVar()
-details_var = tk.BooleanVar()
 
 tk.Checkbutton(
     options_frame,
@@ -580,9 +614,8 @@ tk.Checkbutton(
     bg="lightgreen"
 ).pack(side="left", padx=5)
 
-# 11. Scale - Precision
 
-precision_var = tk.IntVar(value=2)
+# 11. Scale - Precision
 
 precision_label = tk.Label(
     main_frame,
@@ -612,11 +645,12 @@ precision_scale = tk.Scale(
 )
 precision_scale.pack(pady=5)
 
+
 # 12. Result
 
 result_label = tk.Label(
     main_frame,
-    text="Result:",
+    textvariable=result_var,
     font=("Arial", 14, "bold"),
     fg="#196f3d",
     bg="white",
@@ -625,6 +659,14 @@ result_label = tk.Label(
     relief="ridge"
 )
 result_label.pack(pady=10)
+
+last_answer_label = tk.Label(
+    main_frame,
+    textvariable=last_answer_var,
+    bg="lightgreen"
+)
+last_answer_label.pack(pady=2)
+
 
 # 13. Calculation History
 
@@ -643,13 +685,12 @@ def show_history(event):
     selected = history_listbox.curselection()
 
     if selected:
-        result_label.config(
-            text=history_listbox.get(selected[0]),
-            fg="#196f3d"
-        )
+        result_var.set(history_listbox.get(selected[0]))
+        result_label.config(fg="#196f3d")
 
 
 history_listbox.bind("<<ListboxSelect>>", show_history)
+
 
 # 14. Calculator Function
 
@@ -691,17 +732,18 @@ def calculate():
         if round_var.get():
             answer = round(answer, precision_var.get())
 
+        last_answer_var.set(answer)
+
         calculation = (
             f"({num1:g} {symbol} {num2:g}) × {quantity} = {answer:g}"
         )
 
         if details_var.get():
-            result_label.config(text=calculation, fg="#196f3d")
+            result_var.set(calculation)
         else:
-            result_label.config(
-                text=f"Result: {answer:g}",
-                fg="#196f3d"
-            )
+            result_var.set(f"Result: {answer:g}")
+
+        result_label.config(fg="#196f3d")
 
         history_listbox.insert(tk.END, calculation)
 
@@ -753,7 +795,6 @@ tk.Button(
     bg="orange"
 ).pack(side="left", padx=5)
 
-# Lambda passes arguments to the callback function
 tk.Button(
     button_frame,
     text="Callback Demo",
@@ -762,7 +803,6 @@ tk.Button(
     )
 ).pack(side="left", padx=5)
 
-# Opens the secondary Settings window
 tk.Button(
     button_frame,
     text="Settings",
@@ -784,6 +824,7 @@ tk.Button(
     text="Clear History",
     command=clear_history
 ).pack(side="left", padx=5)
+
 
 # 17. Notes Editor
 
@@ -861,6 +902,7 @@ tk.Button(
     command=unlock_notes
 ).pack(side="left", padx=3)
 
+
 # 18. Event Status
 
 event_status_label = tk.Label(
@@ -874,18 +916,16 @@ event_status_label = tk.Label(
 )
 event_status_label.pack(pady=10)
 
+
 # 19. Event Bindings
 
-# Mouse Events
 root.bind("<Button-1>", mouse_click)
 root.bind("<Button-3>", right_click)
 root.bind("<Motion>", mouse_move)
 
-# Keyboard Events
 root.bind("<KeyPress>", key_press)
 root.bind("<KeyRelease>", key_release)
 
-# Focus Events
 first_entry.bind("<FocusIn>", focus_in)
 first_entry.bind("<FocusOut>", focus_out)
 
@@ -895,6 +935,7 @@ second_entry.bind("<FocusOut>", focus_out)
 notes_text.bind("<FocusIn>", focus_in)
 notes_text.bind("<FocusOut>", focus_out)
 
+
 # 20. Footer
 
 tk.Button(
@@ -903,6 +944,7 @@ tk.Button(
     bg="tomato",
     command=close_calculator
 ).pack(pady=15)
+
 
 # 21. Event Loop
 
