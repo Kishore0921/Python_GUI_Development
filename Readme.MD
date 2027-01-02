@@ -303,22 +303,20 @@ python GUI_Calculator.py
 * [x] 18_Events
 * [x] 19_Callbacks
 * [x] 20_Multiple_Windows
-* [ ] 21_Tkinter_Variables
-* [ ] 22_TTK_Widgets
-* [ ] 23_Styling
-* [ ] 24_Treeview
-* [ ] 25_Scrollbars
-* [ ] 26_Input_Validation
-* [ ] 27_GUI_With_Functions
-* [ ] 28_GUI_With_File_Handling
-* [ ] 29_GUI_With_JSON
-* [ ] 30_GUI_Project_Structure
+* [x] 21_Tkinter_Variables
+* [x] 22_TTK_Widgets
+* [x] 23_Styling
+* [x] 24_Treeview
+* [x] 25_Scrollbars
+* [x] 26_Input_Validation
+* [x] 27_GUI_With_Functions
+* [x] 28_GUI_With_File_Handling
+* [x] 29_GUI_With_JSON
+* [x] 30_GUI_Project_Structure
 
-### GUI Projects
+### GUI Project
 
-* [ ] 01_GUI_Calculator
-* [ ] 02_GUI_To_Do_List
-* [ ] 03_GUI_Student_Management
+* [x] 01_GUI_Calculator
 
 ## 👥 Target Audience
 
